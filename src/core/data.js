@@ -84,6 +84,30 @@ export function mergeParadigms(data, para) {
   return data;
 }
 
+// The published Whitney index uses Warnemyr's filename convention, not the
+// legacy transliteration in the reviewed JSON (#38). Derive the link once
+// for both list cards and details, leaving the source lexicon untouched.
+const WHITNEY_CHARS = {
+  ' ': '_', ā: 'aa', ī: 'ii', ū: 'uu', ṛ: '_r', ḷ: '_l', ś: 'z', ṣ: '_s',
+  ṭ: '_t', ḍ: '_d', ṇ: '_n', ṅ: '_g', ñ: '_j', ṃ: '_m'
+};
+
+function whitneyEntryLink({root, link}) {
+  if (typeof root !== 'string' || typeof link !== 'string') return link;
+  // Four imported links include a trailing Markdown fragment: ") (?".
+  const original = link.replace(/\) \(\?$/, '');
+  if (!/^https:\/\/samskrtam\.ru\/whitney-roots\/root_[a-z0-9_]+\.html$/.test(original)) {
+    return link;
+  }
+  const label = root.normalize('NFC');
+  if (!/^(?:[1-4] )?[a-zāīūṛḷśṣṭḍṇṅñṃ]+$/.test(label)) return link;
+
+  // The first homonyms of jṛ and dīv have unnumbered filenames in the index.
+  const stem = label === '1 jṛ' || label === '1 dīv' ? label.slice(2) : label;
+  const slug = Array.from(stem, c => WHITNEY_CHARS[c] ?? c).join('');
+  return `https://samskrtam.ru/whitney-roots/root_${slug}.html`;
+}
+
 export function migrateAppDataSchema(data) {
   // Logic from Zalizniakiada v17.6
   if (!data.lexicon) data.lexicon = [];
@@ -92,6 +116,7 @@ export function migrateAppDataSchema(data) {
   // Ensure every item has a unique ID
   data.lexicon.forEach((item, index) => {
     if (!item.id) item.id = `root_${index}`;
+    if (item.link) item.link = whitneyEntryLink(item);
   });
 
   return data;
