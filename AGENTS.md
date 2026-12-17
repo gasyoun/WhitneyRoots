@@ -1,4 +1,5 @@
 # AGENTS.md — WhitneyRoots
+_Created: 15-12-2026 · Last updated: 15-12-2026_
 
 This file orients Codex and other non-Claude agent sessions. The section between the generated-block markers is machine-owned (regenerated from Uprava; hand edits there are overwritten) — add repo-curated content OUTSIDE the markers.
 
@@ -17,3 +18,5 @@ This file orients Codex and other non-Claude agent sessions. The section between
 - Off-git assets: [shadow-assets registry](https://github.com/gasyoun/Uprava/blob/main/SHADOW_ASSETS_POINTERS.md).
 
 [/generated-block]
+
+_Dr. Mārcis Gasūns_
