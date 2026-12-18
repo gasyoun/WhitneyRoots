@@ -170,6 +170,10 @@ function performSearch(data, query) {
   });
 }
 
+// Cache folded surfaces only for repeated lookups on an index. Keep the
+// original traversal and read hits live so ranking, cutoffs and IDs stay exact.
+const participleFoldedForms = new WeakMap();
+
 /**
  * Look up a (possibly inflected) participle surface form in the DCS index and
  * return the roots it belongs to. Diacritic-insensitive so users can paste
@@ -181,8 +185,19 @@ function findParticipleMatches(index, query, limit = 60) {
   if (nq.length < 2) return [];
   const exact = [];
   const prefix = [];
+  let folded = participleFoldedForms.get(index);
+  if (folded === null) {
+    folded = new Map();
+    participleFoldedForms.set(index, folded);
+  } else if (folded === undefined && (typeof index === 'object' || typeof index === 'function')) {
+    participleFoldedForms.set(index, null);
+  }
   for (const form in index) {
-    const nf = normalizeSanskrit(form);
+    let nf = folded?.get(form);
+    if (nf === undefined) {
+      nf = normalizeSanskrit(form);
+      folded?.set(form, nf);
+    }
     if (nf === nq) {
       index[form].forEach(hit => exact.push({ form, ...hit }));
     } else if (nf.startsWith(nq)) {
