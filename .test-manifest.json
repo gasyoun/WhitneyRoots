@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "generated_utc": "2026-12-25T13:36Z",
+  "verdict": "tests",
+  "tests": {
+    "tests/test_bundle_freshness.py": "unreviewed",
+    "tests/test_overlay_guard_paths.py": "unreviewed",
+    "tests/test_overlay_writer_lock.py": "unreviewed",
+    "tools/test_manifest_gate.py": "unreviewed"
+  }
+}
