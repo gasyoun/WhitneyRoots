@@ -101,10 +101,18 @@ __all__ = [
 ]
 
 # ---- data-layer sidecar (H6979): re-exported so builders import one package ----
-from .sidecar import (  # noqa: E402
-    CONSUMER_KINDS, MADE_BY_VALUES, SIDECAR_SUFFIX, STATUS_VALUES, SidecarError,
-    load_sidecar, sidecar_path_for, validate_sidecar, write_sidecar,
-)
+# Support both package imports (from .sidecar) and standalone script-dir imports
+# (sys.path.insert(0, "scripts"); import sanskrit_util).
+if __package__:
+    from .sidecar import (  # noqa: E402
+        CONSUMER_KINDS, MADE_BY_VALUES, SIDECAR_SUFFIX, STATUS_VALUES, SidecarError,
+        load_sidecar, sidecar_path_for, validate_sidecar, write_sidecar,
+    )
+else:
+    from sidecar import (  # noqa: E402
+        CONSUMER_KINDS, MADE_BY_VALUES, SIDECAR_SUFFIX, STATUS_VALUES, SidecarError,
+        load_sidecar, sidecar_path_for, validate_sidecar, write_sidecar,
+    )
 
 # ---- IAST -> SLP1 (longest-key-first; aspirates + diphthongs are digraphs) ----
 _SLP1 = {
@@ -616,9 +624,11 @@ _GM_PHRASE_RES = tuple(re.compile(_GM_L + p + _GM_R, re.I) for p in GERMAN_FORMU
 
 
 def _gm_token_pattern(tok):
-    # '.' is literal; a single space matches any plain whitespace run (kept as
-    # [ \t\n\r]+, NOT \s+, because Python and JS disagree on the \s class edges).
-    return tok.replace('.', r'\.').replace(' ', '[ \t\n\r]+')
+    # '\\' first so a literal backslash cannot act as a regex metachar (parity with JS
+    # gmTokenPattern, CodeQL incomplete-string-escaping hardening). '.' is literal; a single
+    # space matches any plain whitespace run (kept as [ \t\n\r]+, NOT \s+, because Python
+    # and JS disagree on the \s class edges).
+    return tok.replace('\\', '\\\\').replace('.', r'\.').replace(' ', '[ \t\n\r]+')
 
 
 _GM_DOTTED_RE = re.compile(
@@ -718,17 +728,18 @@ LINKID_LINK_TYPES = ('translation-witness', 'commentary-citation', 'thematic')
 LINKID_MATCH_METHODS = ('id-link', 'xref', 'curated', 'exact', 'floor', 'relaxed', 'fuzzy')
 
 _LINKID_ANCHOR_RE = {
-    'gra': re.compile(r'^\d+(\.\d+)?$'),              # gra:3983, gra:5833.1 (homonym suffix)
-    'whitney-root': re.compile(r'^\d+$'),             # whitney-root:1
-    'whitney-sec': re.compile(r'^\d+(-\d+)?$'),       # whitney-sec:611[-641]
-    'root': re.compile(r'^[A-Za-z]+$'),               # root:BU (SLP1)
-    'sutra': re.compile(r'^\d+\.\d+\.\d+$'),          # sutra:1.1.1
+    # Anchor with \Z (not $): Python's $ matches before a trailing '\n', whereas JS $ does not.
+    'gra': re.compile(r'^\d+(\.\d+)?\Z'),              # gra:3983, gra:5833.1 (homonym suffix)
+    'whitney-root': re.compile(r'^\d+\Z'),             # whitney-root:1
+    'whitney-sec': re.compile(r'^\d+(-\d+)?\Z'),       # whitney-sec:611[-641]
+    'root': re.compile(r'^[A-Za-z]+\Z'),               # root:BU (SLP1)
+    'sutra': re.compile(r'^\d+\.\d+\.\d+\Z'),          # sutra:1.1.1
 }
 _LINKID_TARGET_RE = {
-    'dcs': re.compile(r'^.+$'),                                    # dcs:<sent_id>, opaque
-    'vedaweb': re.compile(r'^\d+(\.\d+)*:[0-9a-fA-F]{24}$', re.ASCII),  # vedaweb:1.1.6:<ObjectId>
-    'commentary': re.compile(r'^[\w-]+:.+$', re.ASCII),            # commentary:<work>:<cite>
-    'subject': re.compile(r'^[\w-]+:[\w.-]+$', re.ASCII),          # subject:<index>:<category>
+    'dcs': re.compile(r'^.+\Z'),                                    # dcs:<sent_id>, opaque
+    'vedaweb': re.compile(r'^\d+(\.\d+)*:[0-9a-fA-F]{24}\Z', re.ASCII),  # vedaweb:1.1.6:<ObjectId>
+    'commentary': re.compile(r'^[\w-]+:.+\Z', re.ASCII),            # commentary:<work>:<cite>
+    'subject': re.compile(r'^[\w-]+:[\w.-]+\Z', re.ASCII),          # subject:<index>:<category>
 }
 # record-level `anchor_type` -> anchor-id prefix (spec §1 vs §2 naming differs for
 # two rows — id-gra/gra, panini-sutra/sutra); verbatim from typed_link_lint.py.
@@ -739,7 +750,7 @@ _LINKID_ANCHOR_TYPE_TO_PREFIX = {
     'root': 'root',
     'panini-sutra': 'sutra',
 }
-_LINKID_DATE_RE = re.compile(r'^\d{2}-\d{2}-\d{4}$')
+_LINKID_DATE_RE = re.compile(r'^\d{2}-\d{2}-\d{4}\Z')
 _LINKID_MATCH_METHOD_SET = frozenset(LINKID_MATCH_METHODS)
 
 
