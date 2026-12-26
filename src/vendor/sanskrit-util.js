@@ -167,12 +167,24 @@ const WS_TRIM_RE = new RegExp('^[' + WS + ']+|[' + WS + ']+$', 'g');
 const WS_RUN_RE = new RegExp('[' + WS + ']+', 'g');
 const wstrim = (s) => s.replace(WS_TRIM_RE, '');
 
+// Exact-per-spelling, diacritic-insensitive lookup key (mirror of py norm()).
+// "EXACT" = exact for one spelling AFTER its diacritics are dropped — NOT lexical identity:
+// NFD + drop-combining-marks folds the sibilants and vowel length, so
+//   norm("śiva") === norm("siva") === "siva"        (intentional, lossy)
+//   norm("krānta") === norm("kranta") === "kranta"
+// That is the search/index key (a diacritic-less query reaches the diacritic-full form).
+// Exact lexical lookup where the distinction matters -> to_slp1()/slp1_norm(), whose SLP1
+// case is phonemic: to_slp1("śiva") === "Siva" !== "siva". Folded recall -> norm()/nfold(),
+// with normalize_sanskrit()/slp1_simplify() the ASCII extremes.
+// Never join or dedupe lexemes on a folded key (github-spine SHARED_CODE row 2,
+// Uprava DEAD_ENDS #7).
 export function norm(s) {
   s = s || '';
   if (DEVA_RE.test(s)) s = deva_to_iast(s);
   return wstrim(s.normalize('NFD').replace(/\p{Mn}/gu, '').normalize('NFC').toLowerCase());
 }
 
+// NASAL-FOLDED recall key: norm() + every nasal -> 'n'. FALLBACK index only (py nfold()).
 export function nfold(s) {
   return norm(s).replace(/[mn]/g, 'n');
 }
@@ -193,6 +205,14 @@ export function form_key(s) {
   // every anusvāra-final attestation reads as un-generated. Deliberately does NOT touch
   // final `n`: `rājan` and a hypothetical `rājam` stay distinct keys.
   s = s.replace(/[ṃṁ]$/, 'm');            // final anusvāra -> m (H3911)
+  // MEDIAL anusvāra directly before a LABIAL (p ph b bh m) is also underlyingly /m/ — that is
+  // the homorganic nasal at that place of articulation, so `saṃbhavaḥ` and `sambhavaḥ` are one
+  // word in two spellings exactly as `rasaṃ`/`rasam` are. The general fold below sends it to
+  // `n` instead and leaves the literal `m` alone, so the pair could never collide. `ph`/`bh`
+  // need no separate class: the digraphs start with `p`/`b`. Deliberately narrow — anusvāra
+  // anywhere else keeps folding to `n` (`saṃskṛta == sanskṛta`, `krāṃta == krānta`), and the
+  // real letters ṅ/ñ/ṇ are never rewritten to `m`.
+  s = s.replace(/[ṃṁ](?=[pbm])/g, 'm');   // medial anusvāra before a labial -> m (H3975)
   s = s.replace(/[ṃṁṅñṇ]/g, 'n');
   const out = [];
   for (const ch of s.normalize('NFD')) {
