@@ -1,6 +1,6 @@
 /**
  * WhitneyRoots v3 Bundle
- * Generated: 2026-12-26T18:40:10.678Z
+ * Generated: 2026-12-27T14:22:22.009Z
  */
 
 // --- FILE: core/state.js ---
@@ -924,15 +924,28 @@ function classify_german_metalanguage(text) {
 // ../vectors/vectors.json). JS `\w` is already ASCII-only (unlike Python's
 // Unicode-aware default), so no extra flag is needed here — see the Python port's
 // note on this cross-language parity trap.
-const LINKID_ANCHOR_PREFIXES = ['gra', 'whitney-root', 'whitney-sec', 'root', 'sutra'];
-const LINKID_TARGET_PREFIXES = ['dcs', 'vedaweb', 'commentary', 'subject'];
+const LINKID_ANCHOR_PREFIXES = [
+  'gra', 'buhler-lesson', 'buhler-topic', 'whitney-root', 'whitney-sec',
+  'zalizniak-1978-sec', 'zalizniak-1975', 'zalizniak-2004', 'root', 'sutra',
+];
+const LINKID_TARGET_PREFIXES = [
+  'dcs', 'vedaweb', 'commentary', 'subject', 'whitney-sec',
+  'zalizniak-1978-sec', 'zalizniak-1975', 'zalizniak-2004',
+  'kochergina-lesson', 'knauer-fraza', 'sangram-article',
+  'apte', 'speyer', 'dhatu', 'talmud', 'frish',
+];
 const LINKID_LINK_TYPES = ['translation-witness', 'commentary-citation', 'thematic'];
 const LINKID_MATCH_METHODS = ['id-link', 'xref', 'curated', 'exact', 'floor', 'relaxed', 'fuzzy'];
 
 const LINKID_ANCHOR_RE = {
   'gra': /^\d+(\.\d+)?$/,
+  'buhler-lesson': /^[IVXL]+$/,
+  'buhler-topic': /^[IVXL]+\.[a-z0-9-]+$/,
   'whitney-root': /^\d+$/,
   'whitney-sec': /^\d+(-\d+)?$/,
+  'zalizniak-1978-sec': /^\d+(-\d+)?$/,
+  'zalizniak-1975': /^[\w-]+$/,
+  'zalizniak-2004': /^[\w-]+$/,
   'root': /^[A-Za-z]+$/,
   'sutra': /^\d+\.\d+\.\d+$/,
 };
@@ -941,11 +954,28 @@ const LINKID_TARGET_RE = {
   'vedaweb': /^\d+(\.\d+)*:[0-9a-fA-F]{24}$/,
   'commentary': /^[\w-]+:.+$/,
   'subject': /^[\w-]+:[\w.-]+$/,
+  'whitney-sec': /^\d+(-\d+)?$/,
+  'zalizniak-1978-sec': /^\d+(-\d+)?$/,
+  'zalizniak-1975': /^[\w-]+$/,
+  'zalizniak-2004': /^[\w-]+$/,
+  'kochergina-lesson': /^[IVXL]+$/,
+  'knauer-fraza': /^Nr\.\d+$/,
+  'sangram-article': /^[\w-]+$/,
+  'apte': /^\d+(-\d+)?$/,
+  'speyer': /^\d+(-\d+)?$/,
+  'dhatu': /^[\w-]+$/,
+  'talmud': /^[\w-]+$/,
+  'frish': /^.+$/,
 };
 const LINKID_ANCHOR_TYPE_TO_PREFIX = {
   'id-gra': 'gra',
+  'buhler-lesson': 'buhler-lesson',
+  'buhler-topic': 'buhler-topic',
   'whitney-root': 'whitney-root',
   'whitney-sec': 'whitney-sec',
+  'zalizniak-1978-sec': 'zalizniak-1978-sec',
+  'zalizniak-1975': 'zalizniak-1975',
+  'zalizniak-2004': 'zalizniak-2004',
   'root': 'root',
   'panini-sutra': 'sutra',
 };
